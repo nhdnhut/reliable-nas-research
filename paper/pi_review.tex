@@ -1,0 +1,32 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{fontspec,xcolor,booktabs,graphicx}
+\setmainfont{DejaVu Serif}\setsansfont{DejaVu Sans}
+\definecolor{teal}{HTML}{145F59}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}
+\newcommand{\hd}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1}\par}
+\input{../results/tables/macros.tex}
+\begin{document}
+{\sffamily\small RAM-MOENAS \hfill 04.12.2026}\par
+{\sffamily\bfseries\LARGE Cần đo bao nhiêu lần để chọn đúng mạng cho từng giới hạn kích thước?}\par
+\textbf{Kết quả.} Trong \WholeN{} cấu hình ImageNet có sẵn của timm, chỉ cần \OnlineCells{} trong \WholeCells{} phép đo để tìm lại chính xác độ chính xác thấp nhất tốt nhất có thể đạt ở từng trần số tham số. Số phép đo giảm \Saved\%. Chi phí huấn luyện các mạng đã được trả trước.
+\hd{Vì sao được phép dừng sớm?}
+Giả sử mạng nhỏ đạt ít nhất 70\% trên cả năm điều kiện. Mạng lớn hơn chỉ đạt 64\% ngay ở điều kiện đầu tiên. Dù đạt 100\% ở bốn điều kiện còn lại, điểm thấp nhất của nó vẫn chỉ là 64\%. Có thể dừng đánh giá mạng lớn mà vẫn biết mạng nào thắng theo tiêu chí đã chọn.
+
+Ta xét mạng theo số tham số tăng dần và thử trước điều kiện mà những mạng đã đo xong thường gặp khó. Nếu tính trung bình hai điều kiện tệ nhất, ta tạm điền 100\% cho mọi ô chưa đo rồi lấy trung bình hai ô nhỏ nhất. Chỉ khi cận lạc quan này cũng thua mạng đang dẫn đầu mới dừng. Chứng minh áp dụng cho mọi bảng cố định như vậy.
+\hd{Phần học thứ tự đo có giúp thêm không?}
+Trong mỗi lượt timm nhỏ hơn, 96 ứng viên được chấm ở năm điều kiện. Quy hoạch động học thứ tự đo từ tám mạng tham chiếu. Nó tiết kiệm trung bình \TimmDelta{} phép so với cách dùng đúng tám mạng này để xếp điều kiện theo độ khó trung bình. Khi tính cả chi phí đo tám mạng tham chiếu, cách tự cập nhật từ các mạng ứng viên đã đo xong vẫn rẻ hơn cả hai. Trên các CNN nhỏ, mức chênh lệch giữa hai cách dùng lịch sử trung bình dưới một phép đo mỗi lượt.
+\hd{Tiết kiệm thời gian thật}
+Trên một lượt 32 MLP, với hai lần khởi tạo mỗi kiến trúc và 449 ảnh xác nhận, trung vị của chín lần đo CPU là \TimingFull{} ms khi chạy đầy đủ và \TimingOnline{} ms khi thử điều kiện khó trước. Hai cách trả về cùng đường biên. Thời gian trên chỉ gồm điều phối và suy luận sau huấn luyện.
+\clearpage
+{\sffamily\small RAM-MOENAS \hfill GHI CHÚ CHO PI}\par
+{\sffamily\bfseries\LARGE Hai giới hạn của kết quả}\par
+\hd{Một dự đoán đúng thường xuyên vẫn có thể loại nhầm mạng}
+Trong thí nghiệm bổ sung trên timm, cận dự đoán đã hiệu chỉnh bao được điểm thật của \ConformalCov\% ứng viên. Khi dùng cận đó để loại ứng viên, chỉ \ConformalExact\% lượt còn đúng toàn bộ đường biên. Hai tỉ lệ có mẫu số khác nhau: một bên đếm từng mạng, bên kia đếm cả lượt lựa chọn. Chỉ cần loại sai một mạng dẫn đầu ở một trần kích thước là lượt đó đã sai.
+\hd{Chọn đúng trên bộ nhiễu đã đo vẫn có thể chọn sai khi nhiễu đổi}
+Mình huấn luyện 48 kiến trúc MLP, mỗi kiến trúc dùng ba lần chia dữ liệu và hai khởi tạo, tổng cộng 288 lần huấn luyện. Chọn mạng trên tập xác nhận rồi đánh giá lại ở từng trần kích thước. So với mạng tốt nhất có thể chọn nếu biết trước kết quả test, mức mất trung bình là \CleanGap{} điểm phần trăm trên ảnh test mới với các dạng nhiễu quen thuộc. Khi chuyển sang hai biến đổi giữ riêng là xoay ảnh và che ô giữa, mức mất tăng thành \NovelGap{} điểm. Với CNN Fashion, chỉ riêng việc bỏ phép che giữa khỏi lúc chọn khiến mức mất khi chấm trên đúng kiểu che đó lên tới \OmitOcc{} điểm.
+\hd{Mức đóng góp có thể bảo vệ}
+Các ý tưởng cắt nhánh minimax, truy vấn Pareto với thuộc tính đắt, sắp thứ tự phép thử và dự đoán robustness đều có tiền lệ. Phần có bằng chứng ở đây là công thức cận cho điểm đuôi, cách kiểm tra chi phí tốt nhất theo thứ tự quét, và đối chứng định lượng giữa thứ tự học được, thứ tự đơn giản và dự đoán có thể sai. Bản thảo không xác lập tính mới toàn cầu hay hiệu quả tăng tốc huấn luyện từ đầu.
+\hd{Phần PI có thể đối chiếu}
+Bảng \texttt{whole.csv} chứa lượt quét toàn bộ timm. Bảng \texttt{primary\_statistics.csv} chứa hiệu ứng theo cặp qua 40 cách lấy mẫu. \texttt{conformal.csv} ghi riêng độ phủ và số lượt giữ đúng đường biên. Bộ mã có dữ liệu để chạy lại cả ba. Các bảng robustness chính thức của NAS-Bench-201 chưa tải được để kiểm chứng trên một không gian cell sâu hơn; đây là điểm cần giải quyết trước khi mở rộng kết luận sang NAS quy mô lớn.
+\end{document}

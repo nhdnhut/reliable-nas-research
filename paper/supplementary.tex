@@ -1,0 +1,31 @@
+\section*{Supplementary material}
+\subsection*{A. Ablations and inference}
+\begin{center}\small\begin{tabular}{lrrrrrrrr}\toprule
+Panel & $k$ & Listed & Random & Area & Online & Greedy & DP & Oracle$^\dagger$\\\midrule
+\input{../results/tables/ablations.tex}\end{tabular}\end{center}
+{\small\textbf{Table S1.} Mean total queries. Listed and Random prune using static or shuffled group orders. Area schedules one cell by optimistic cap improvement. Greedy and DP charge history. $^\dagger$Hindsight order for the size sweep, candidate-only. Source: main runs and diagnostics.}
+\begin{center}\small\begin{tabular}{lrrrrrr}\toprule
+Panel & SD of $\Delta$ & DP wins & Ties & DP loses & Sign $p$ & Holm $p$\\\midrule
+\input{../results/tables/inference.tex}\end{tabular}\end{center}
+{\small\textbf{Table S2.} Paired differences in queries for DP minus historical hardest-first. Each seed contributes one difference after averaging fixed splits. The fresh MLP panel was a separate replication. Source: primary statistics.}
+
+\subsection*{B. Real inference timing}
+On split 81, draw 42000, we reconstructed both training initializations for every participating MLP. Each query ran two classifiers on 449 validation examples. All observed cells matched the frozen integer-score table. The following times include policy execution, any reference acquisition and real inference, excluding fitting, image transformations and final audit. Each of nine serial repetitions randomized method order. These are descriptive timings on one CPU panel.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Method & Paid cells & Median ms & Minimum ms & Maximum ms\\\midrule
+\input{../results/tables/timing.tex}\end{tabular}\end{center}
+{\small\textbf{Table S3.} Single-thread BLAS on Intel Xeon Platinum 8573C. Source: live timing CSV.}
+\clearpage
+\subsection*{C. Whole-row acquisition and evaluation fidelity}
+The uniform whole-row baseline samples without replacement. In controlled pools we also run an aging tournament with population eight and tournament size three. The parent has the greatest observed worst accuracy among sampled live candidates, the oldest candidate drops out, and an unobserved one-coordinate neighbor is drawn uniformly. If no such neighbor remains, draw an unseen candidate globally. Both methods start from the same eight rows. This is an adaptation of regularized evolution \cite{evo}; the experiment reproduces neither its original compute scale nor its published classification scores. Table S4 scores the entire cap envelope, although parent fitness is single-objective.
+\begin{center}\small\begin{tabular}{lrrrrrr}\toprule
+ & \multicolumn{2}{c}{8 candidates} & \multicolumn{2}{c}{12 candidates} & \multicolumn{2}{c}{16 candidates}\\
+Panel & Uniform & Aging & Uniform & Aging & Uniform & Aging\\\midrule
+\input{../results/tables/evolution.tex}\end{tabular}\end{center}
+{\small\textbf{Table S4.} Mean cap loss in accuracy points at equal full-row cost. A cap with no feasible completed candidate receives zero. Source: evolutionary replay.}
+\subsection*{D. Reproduction and audit}
+The repository includes pinned panel reconstruction, three fresh-data splits, per-fit correctness counts, raw seed-level outputs, exact enumeration tests and the full-order trace for the first main seed. A separate implementation enumerates feasible rows at every cap and reconstructs each saved trace, checking every queried value, partial elimination witness and representative envelope. All \ExactRows{} of \FullRows{} main and ablation runs passed the archive check, including repeated configurations and metrics; these runs are not independent scientific replicates.
+
+The unit-cost experiments purchase one aggregate condition score per candidate, regardless of resolution. A weighted sensitivity uses respective nominal weights $(20,4,20,3,12)$ for clean, V2, Sketch, A and R. This models differing group sizes only. The packaged sensitivity table records paid units and fixed-budget losses. Controlled parameter grids and timm's name-based backbone grouping cannot guarantee a new architecture family for each checkpoint. Sample selection, family overlap and the limited number of condition types bound the generality of the measured effects.
+
+\textbf{Data availability.} The bundle includes derived measurements. It contains no source image collections or third-party model weights. \href{https://huggingface.co/docs/timm/results}{timm evaluation results}, the optical-digits data through scikit-learn, and the historical project's measured CNN table have separate provenance. Exact revision and source hashes are in the benchmark documentation. The report date is the date of this research package.

@@ -1,0 +1,1 @@
+{"seeds":40,"seed_offset":42000,"anchors":8,"candidates":{"digits":24,"fashion":24,"usps":24,"timm":96,"fresh_digits":32},"tail_sizes":[1,2],"bootstrap_replicates":10000,"alpha":0.05,"fresh_splits":[81,82,83],"fresh_training_seeds":[401,911],"epochs":28}

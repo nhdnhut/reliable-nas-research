@@ -1,0 +1,14 @@
+test_all_binary_panels (test_search.ProofChecks.test_all_binary_panels) ... ok
+test_cap_ties (test_search.ProofChecks.test_cap_ties) ... ok
+test_cost_accounting (test_search.ProofChecks.test_cost_accounting) ... ok
+test_draw (test_search.ProofChecks.test_draw) ... ok
+test_no_transfer_guarantee (test_search.ProofChecks.test_no_transfer_guarantee) ... ok
+test_optimizer_vs_all_permutations (test_search.ProofChecks.test_optimizer_vs_all_permutations) ... ok
+test_oracle_contract (test_search.ProofChecks.test_oracle_contract) ... ok
+test_random_search_enumeration (test_search.ProofChecks.test_random_search_enumeration) ... ok
+test_tight_completion (test_search.ProofChecks.test_tight_completion) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.212s
+
+OK

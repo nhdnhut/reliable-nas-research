@@ -1,0 +1,10 @@
+Clean archive extraction, SHA-256 validation and make reproduce finished successfully.
+results/raw/main_runs.csv.gz : 16000 rows, all deterministic columns identical
+results/raw/main_diagnostics.csv.gz : 1040 rows, all deterministic columns identical
+results/raw/conformal.csv : 520 rows, all deterministic columns identical
+results/raw/evolution.csv : 2880 rows, all deterministic columns identical
+results/raw/nested_anchors.csv.gz : 8320 rows, all deterministic columns identical
+results/raw/whole.csv : 104 rows, all deterministic columns identical
+results/raw/example_cell_traces.csv.gz : 39992 rows, all deterministic columns identical
+results/raw/naswot_reproduction.csv : 81 rows, all deterministic columns identical
+results/tables/primary_statistics.csv : 5 rows, all deterministic columns identical

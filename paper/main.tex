@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,graphicx,xcolor,fancyhdr,hyperref}
+\setmainfont{Latin Modern Roman}\setsansfont{Latin Modern Sans}
+\definecolor{ink}{HTML}{1D393C}\definecolor{accent}{HTML}{176A65}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent,pdftitle={How many robustness evaluations does a model-size frontier need?}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily RAM-MOENAS}\rhead{\small\sffamily Finite-panel robustness evaluation}
+\cfoot{\small\thepage}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\pp}{\,pp}\newcommand{\T}{T_k}\newcommand{\R}{\mathbb R}
+\input{../results/tables/macros.tex}
+\begin{document}
+{\sffamily\small\color{accent} RESEARCH MANUSCRIPT \hfill 4 DECEMBER 2026}\par\vspace{8pt}
+{\LARGE\bfseries\color{ink} How many robustness evaluations does a model-size frontier need?}\par
+{\large Exact screening, the value of learned test order, and the cost of a wrong cutoff}\par
+\vspace{4pt}
+\textbf{Abstract.} A team comparing trained image classifiers under multiple device limits often evaluates every classifier on every corruption. We ask how many of those evaluations can change the best feasible worst-condition accuracy. An observed failure can eliminate a candidate, and completing missing scores optimistically extends this rule to the mean of the worst $k$ conditions. We derive the best fixed order on a historical sample, an attainable hindsight cost for ordered evaluation, and a simple reference-free policy that tests difficult conditions early. On a public table of \WholeN{} pretrained ImageNet configurations, the latter recovers the complete finite worst-condition frontier in \OnlineCells{} of \WholeCells{} condition evaluations, against a hindsight ordering cost of \FloorCells{}. Learning an exact test order from eight external reference configurations saves \TimmDelta{} queries versus historical mean difficulty on smaller timm panels, but paying for those references makes both methods more expensive than the online policy. In an exploratory diagnostic, marginal coverage of \ConformalCov\% on timm coexists with exact recovery in \ConformalExact\% of panels. On newly fitted digit classifiers, models selected on the validation frontier lose \CleanGap\pp{} on independent images under familiar conditions and \NovelGap\pp{} on withheld transforms. The evidence supports using measured upper bounds to eliminate models and treating learned uncertainty as a separate decision.
+
+\section{Introduction}
+Consider two already-trained networks and a device that can fit either. A smaller network has scored at least 70\% in every required environment. The larger network scores 64\% on the first corruption tested. For the objective of maximizing the minimum accuracy, the remaining tests on the larger network cannot improve the deployment decision. A sweep through device sizes lets the same argument serve many parameter caps.
+
+Training a better architecture, choosing training fidelity and certifying deployment choices consume different resources. This study holds the candidate pool fixed for its main comparison. It tests three claims separately: whether early rejection is exact, how much a learned order adds over simple ordering, and how far a model selected on one suite can fall on new inputs. The lower-tail construction also makes it possible to test whether results depend entirely on one extreme condition.
+\clearpage
+\section{Related work and scope}
+Alpha--beta pruning already exploits an incumbent in minimax search \cite{knuth}. Skyline query evaluation has addressed expensive attributes directly \cite{sky}. At $k=1$, a condition that rejects a reference row covers it, placing historical test scheduling close to min-sum and pipelined set cover \cite{feige,pipe}. Costly multistep score classification and performance capping are further precedents \cite{score,capping}. These are the closest mechanisms to the exact policy.
+
+Multi-objective NAS can learn promising regions \cite{lamoo}, and age-regularized evolution explores graph mutations \cite{evo}. Hyperband, MOTE-NAS, MF-NAS and CoRA-NAS exploit fidelity or correction signals \cite{hyper,mote,mfnas,cora}. NASWOT, zero-cost scoring and evolved proxies evaluate initial networks \cite{naswot,zcp,ez}. Corruption-aware scoring and published robust architecture tables already exist \cite{croze,jung,lukasik,nb201}. A proxy can nominate a model unseen at full fidelity. That task requires evidence beyond exact recovery among pretrained candidates.
+
+Active testing and model selection also buy individual labels or exploit sample difficulty \cite{active,lifelong,coda}. Here one query buys an aggregate evaluation over a full group for one model. PAL provides a probabilistic alternative for Pareto identification \cite{pal}. Our comparison explicitly separates a marginal prediction guarantee from coverage across a selected frontier.
+
+\section{Problem formulation}
+Let $A$ be a finite pool of $n$ configurations. Configuration $i$ has a directed computation graph, fitted weights, an evaluation pipeline and known parameter count $c_i$. For named environment $j\in G$, $|G|=m$, let $q_{ij}\in[0,1]$ be its accuracy on that fixed labelled image group. In the controlled experiments the cell first averages specified training seeds. Let $x_{(r)}$ be the $r$th smallest coordinate of $x$. For $1\leq k\leq m$, define
+\[
+ \T(x)=k^{-1}\sum_{r=1}^{k}x_{(r)},\qquad F(b)=\max_{i:c_i\leq b}\T(q_i).
+\]
+The device cap $b$ ranges over the distinct feasible sizes. This is an empirical lower-tail mean of mass $k/m$ across environments of equal weight. Size is minimized and tail accuracy is maximized. We return one feasible representative per cap, with the first in size/ID order retained at a score tie. An identity-level list of every tied architecture is a different output.
+
+An evaluator pays $w_j>0$ to reveal a cell. It can stop at any budget $B$. Reference-based methods additionally pay $h\sum_jw_j$ to acquire $h$ external rows. Query counts are the primary cost. Parameter count is a deployment constraint. No training-speed claim follows from paying for fewer validation cells.
+\clearpage
+\section{Method and mathematical analysis}
+After observing $S\subseteq G$ in row $i$, fill every unmeasured cell with one, obtaining $u_i(S)$. Define $U_i(S)=\T(u_i(S))$. Analogously, filling with zero yields a lower bound. Both are tight: increasing a coordinate can only increase or preserve every order statistic, and the completing vectors themselves are admissible. This is the only property required for safe elimination.
+
+\textbf{Proposition 1 (exact sweep).} Visit rows in increasing $(c_i,\mathrm{ID}_i)$ order. Let $I$ be the highest completed score so far. Stop the current row when $U_i(S)\leq I$. Otherwise query another condition until the row is complete. At every completed size group this returns $F(b)$.
+
+\textit{Proof.} Initially the verified archive is empty with incumbent $-\infty$. If the upper bound is at most the incumbent, the true score cannot improve the prefix. If the row completes, comparing its exact score with the incumbent determines the new prefix maximum. Induction over rows proves equality. The rows seen at the end of a size group are exactly the feasible set for that cap. \hfill$\square$
+
+\textbf{Learning the order.} At threshold $I$, a fully known reference row $a$ survives a prefix $S$ precisely when $U_a(S)>I$. Write $N_I(S)$ for the number of such rows. For all rows sharing one test order, the optimal remaining aggregate cost satisfies
+\[
+ D_I(G)=0,\quad D_I(S)=\min_{j\notin S}\{w_jN_I(S)+D_I(S\cup\{j\})\}.
+\]
+Every surviving row incurs $w_j$ for the next choice. Survivor identities at the following step depend only on the updated set, which proves the recurrence by backward induction. The DP has $2^m$ states and $O(m2^m)$ transitions after survivor counts are known. The empirical optimum need not transfer. Greedy orders tests by the number of immediate rejections per cost. Historical hardest-first sorts by mean reference accuracy. Online hardest-first estimates the same means from candidate rows that have already completed, starting with the listed order. Those completed rows are a selected sample; their bias can affect cost while preserving exactness.
+
+\textbf{Proposition 2 (hindsight cost).} At a fixed row and incumbent, the $j$ smallest actual entries yield the smallest possible upper bound after $j$ queries. Exchanging a larger revealed value for a smaller unobserved value cannot increase the optimistic sorted tail. The earliest prefix of this best order that crosses the threshold is therefore necessary for any condition order in this sweep, and the best order attains it. A record consumes all $m$ cells. Summing over rows yields an attainable oracle ordering cost for this sweep. For $k=1$, each nonrecord needs one witness. An adversarial table with a strict record at every row consumes $nm$ queries.
+\clearpage
+\section{Experimental setup}
+\textbf{Controlled CNNs.} We reuse full-training measurements from the earlier RAM-MOENAS experiment. Its 36 one-convolution networks cross kernel size (1, 3, 5), channels (4, 8, 16), pooling width (2, 4), and average/max pooling. Each was trained for 24 epochs under three seeds. Digits, Fashion-MNIST resized to $8\times8$, and USPS resized to $8\times8$ each supply three fixed splits. Conditions are clean, Gaussian noise, right shift, blur, up shift and central occlusion. Each draw uses 24 distinct candidates and eight disjoint references. The previously published project had inspected these panels; the analysis here reuses measurements and does not describe them as a new blind dataset.
+
+\textbf{Pretrained model zoo.} We join five public timm tables by model tag, resolution, crop fraction, interpolation and consistent parameter count. One unmatched pipeline per side is excluded, leaving \WholeN{} configurations and 900 distinct backbone identifiers. The environments are ImageNet validation, ImageNetV2 \cite{v2}, Sketch, A and R. Some report 200-class accuracy and others 1,000-class accuracy. Taking the minimum across these tasks is a deployment preference. We omit ReaL because it re-annotates the original validation images. For each draw we sample distinct backbone IDs uniformly and one configuration per ID, giving 96 candidates and eight independent-of-candidate reference IDs. The whole-table test includes all resolutions and recipes. The pinned source and preprocessing hashes are in the data manifest.
+
+\textbf{Fresh controlled replication.} On scikit-learn optical digits, 48 MLPs cross first width (12, 24, 36, 48), depth (2, 3), hidden profile (flat, grow by 4, shrink by 4) and ReLU/tanh. Each of three stratified splits has 898 training, 449 validation and 450 test images. Two initializations are trained for 28 Adam epochs per architecture, giving 288 fits. Training uses clean images. Validation and test use six specified conditions; test also has a $24^\circ$ rotation and a $3\times3$ mask withheld from selection. Draws use 32 candidates. These same digits appear in the earlier CNN study: architecture and fitting protocol change, while the image corpus overlaps.
+
+\textbf{Design and statistics.} Forty paired random assignments per benchmark use seeds 42000--42039. Methods share a pool and pay for their own information. Per-seed differences are first averaged across the three fixed splits where available. The primary contrast is the difference in cold queries between DP and historical hardest-first at $k=1$. We report paired bootstrap intervals for its mean, a two-sided exact sign test among non-ties, and Holm adjustment across the four original panels. Intervals describe variation over random panel assignments conditional on these fixed data. The independent image split addresses a different uncertainty. No procedure receives held-out candidate truth for scheduling.
+\clearpage
+\section{Results}
+On the entire timm catalogue, online ordering used \OnlineCells{} of \WholeCells{} possible evaluations (\Saved\% fewer). The oracle ordering for the same sweep uses \FloorCells{}. The fixed listed order used \FixedCells{} and randomized ordering used \RandomCells{}. Each output agreed with exhaustive scoring at every distinct parameter cap. The experiment concerns pretrained configurations; the public tables contain no counterfactual training time.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Panel & Full & Online & Hard & DP & DP$-$hard & 95\% interval\\\midrule
+\input{../results/tables/primary.tex}
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Mean paid queries per complete candidate frontier. Hard and DP pay for eight reference rows. The interval estimates the paired mean difference over assignments. Source: main replay and primary statistics tables.}
+
+Charging for history changes the practical decision. On sampled timm panels, historical order optimization reduces cost relative to historical hardest-first, while the online order uses fewer total queries than either. On the three small CNN panels the absolute increment from optimizing reference order is less than one query on average. The fresh MLP point estimate reverses direction. A sign test can detect a directional imbalance even when the mean difference is small or its bootstrap interval includes zero, since the two procedures target different quantities (supplement).
+
+\begin{center}\includegraphics[width=\linewidth]{../results/figures/cost_and_budget.pdf}\end{center}
+{\small\textbf{Figure 1.} Left: completion costs with history charged. Right: if interrupted, only a fully checked candidate can be deployed; a cap with no feasible checked candidate has accuracy zero. Loss averages over distinct caps in a 96-candidate timm panel and then over 40 assignments. Source: paired main replay.}
+
+\section{Interpretation}
+The ratio to exhaustive testing overstates the contribution of the DP. One poor condition often suffices to rule out a row. The observed proximity between online and oracle ordering measures how little room remains for additional selection logic in these panels. Neither the ordering theorem nor its test-set costs imply that this policy is optimal across model zoos, corruption suites or budget preferences.
+\clearpage
+\section{Calibration, generalization and limitations}
+We fitted an exploratory ridge predictor to four reference rows using clean accuracy and log size, then calibrated its upper residual on eight disjoint rows. For a nominal 80\% upper interval the finite-sample rank is $\lceil9(0.8)\rceil=8$. Under row exchangeability this conservative rank has at least $8/9$ marginal coverage. Clip predictions to $[0,1]$ and intersect with measured clean accuracy. Use the result to prune a candidate when it cannot improve the incumbent according to the prediction. The remaining comparisons use measured cells. All reference and mandatory clean evaluations are charged. The protocol for this diagnostic was added after the main comparison.
+
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+Panel & Coverage (\%) & Exact panels (\%) & Mean loss & Max loss$^*$ & Queries\\\midrule
+\input{../results/tables/conformal.tex}\end{tabular}\end{center}
+{\small\textbf{Table 2.} Marginal upper-bound coverage, exact cap envelopes, accuracy loss in percentage points and paid cells. $^*$Largest loss across caps in each panel, averaged over panels. Source: exploratory conformal replay.}
+
+On timm, an individual bound covered \ConformalCov\% of candidate scores, while only \ConformalExact\% of panels retained every correct envelope value. This illustrates a consequence of making many adaptive pruning decisions. It gives no estimate of all methods that use predictive uncertainty. In particular, a familywise-calibrated method would target a different guarantee and likely pay a different cost.
+
+The independent MLP test evaluates the selected models at their deployment caps. Against the best feasible \emph{test} model at each cap the mean loss is \CleanGap\pp{} on familiar conditions and \NovelGap\pp{} on the two novel transforms ($k=1$). On historical Fashion CNNs, omitting occlusion from the suite costs \OmitOcc\pp{} on occlusion itself. On timm, omitting ImageNet-A costs \OmitAf\pp{} on A. These leave-one-condition values compare against the individual omitted condition's oracle; the two-transform MLP result instead uses the joint worst score. Corruption choice changes the objective as well as the answer.
+
+\textbf{Limitations.} Conditions have distinct prevalence, difficulty and inference cost. Parameter count does not measure latency or reflect preprocessing. The small controlled networks do not cover modern cell-based spaces. The official Jung robustness archive could not be retrieved for an external NAS-Bench-201 run. Training procedures differ across timm checkpoints, and the published test tables become the optimization target in the catalogue experiment. The study has no population-level guarantee for deployment on a new corruption.
+
+\section{Conclusion}
+When models are already fitted, a deterministic cutoff and an online difficulty order can make a complete size frontier inexpensive to audit. In these experiments the additional benefit of optimizing a reference order is modest and depends on how the references are acquired. A calibrated upper prediction can alter the frontier even when its marginal coverage is high. These results support reporting acquisition cost, finite-panel exactness and held-out deployment loss separately.
+\clearpage
+\input{supplementary.tex}
+\clearpage
+\input{bibliography.tex}
+\end{document}

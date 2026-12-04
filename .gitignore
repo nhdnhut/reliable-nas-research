@@ -1,0 +1,11 @@
+work/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.xdv
+paper/*.fls
+paper/*.fdb_latexmk

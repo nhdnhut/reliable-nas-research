@@ -1,0 +1,29 @@
+{
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": "Intel Xeon Platinum 8573C",
+  "visible_logical_cpus": 9,
+  "mem_total_kib": 10206444,
+  "gpu_used": false,
+  "benchmark_threads": 1,
+  "source_timings": "Linux CLOCK_MONOTONIC and getrusage child max RSS",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  },
+  "blas_backend": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ]
+}
