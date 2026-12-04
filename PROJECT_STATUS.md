@@ -1,4 +1,4 @@
-# Project status · 4 December 2026
+# Project status · 4 December 2026 (updated)
 |Workstream|Status|Evidence|Next action|
 |---|---|---|---|
 |Literature and local gap assessment|COMPLETED|27-paper database, 12-candidate gap matrix, novelty assessment|Review attribution and scope before submission|
@@ -12,4 +12,4 @@
 |Generalization|COMPLETED|Held-out transforms, independent test images, leave-one-condition failure cases|Deeper model validation is separate|
 |Scientific manuscript|COMPLETED|English paper, supplement, editable TeX, PI brief|PI review before submission|
 |Independent code-path audit|COMPLETED|Reproduction commands and trace verification|Independent external review outstanding|
-|GitHub delivery|BLOCKED|Local repository package prepared. Automatic approval review rejected creation of a persistent repository under the connected GitHub account|Publication commands in README|
+|GitHub delivery|COMPLETED|Public repository at https://github.com/nhdnhut/reliable-nas-research|Zenodo archive for DOI|
